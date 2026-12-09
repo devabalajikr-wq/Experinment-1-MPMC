@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Experiment 1: 8085 Arithmetic Operations</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#edf2f7;color:#14263b;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{background:#142b45;color:#fff;padding:22px 5%}
+  header h1{margin:0;font-size:26px}
+  header p{margin:4px 0 0;opacity:.85}
+  main{max-width:900px;margin:22px auto;padding:0 15px}
+  section{background:#fff;border:1px solid #ccd6e0;border-radius:10px;padding:18px 22px;margin-bottom:16px}
+  h2{font-size:19px;margin:0 0 10px;color:#142b45;border-bottom:2px solid #d9e2f3;padding-bottom:6px}
+  h3{font-size:16px;margin:14px 0 6px}
+  code{background:#eef2f7;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px}
+  table{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0}
+  th,td{border:1px solid #9aa9b9;padding:7px 9px;text-align:left}
+  th{background:#d9e2f3}
+  td.blank{height:34px}
+  .student{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  .student label{display:flex;flex-direction:column;font-size:14px;font-weight:600}
+  .student input{margin-top:4px;padding:8px;border:1px solid #abb9c8;border-radius:5px;font:inherit}
+  .btn{display:inline-block;background:#175c99;color:#fff;border:0;border-radius:6px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+  .btn:hover{background:#124a7c}
+  .btn.light{background:#e4ebf3;color:#14263b}
+  .upload{border:2px dashed #8aa2bb;border-radius:10px;padding:18px;text-align:center;background:#f7fafc;min-height:200px}
+  .upload.drag{background:#e3eefa;border-color:#175c99}
+  .upload p{margin:6px 0;color:#4a5d72}
+  .previews{display:flex;flex-direction:column;gap:14px;margin-top:14px}
+  .previews figure{margin:0;position:relative;border:1px solid #ccd6e0;border-radius:8px;padding:8px;background:#fff}
+  .previews img{max-width:100%;display:block;margin:auto}
+  .previews figcaption{font-size:13px;color:#4a5d72;margin-top:4px}
+  .remove{position:absolute;top:8px;right:8px;background:#b42318;color:#fff;border:0;border-radius:5px;padding:4px 10px;cursor:pointer;font-size:13px}
+  .note{background:#fff8e6;border-left:4px solid #e0a100;padding:10px 14px;border-radius:6px;font-size:15px}
+  .status{margin-left:10px;font-weight:600}
+  .ok{color:#137333}.warn{color:#b42318}
+  .actions{text-align:center}
+  ol,ul{padding-left:24px;margin:6px 0}
+  @media print{
+    body{background:#fff;font-size:12pt}
+    header{background:none;color:#000;padding:0 0 8px;border-bottom:2px solid #000}
+    main{max-width:none;margin:0;padding:0}
+    section{border:0;padding:6px 0;margin:0 0 6px;break-inside:auto}
+    h2,h3{border-color:#000;color:#000;break-after:avoid;page-break-after:avoid}
+    .no-print,.remove,.upload>p,.upload>.btn,.upload input{display:none!important}
+    .upload{border:0;padding:0;background:none;min-height:0}
+    .previews figure{border:0;padding:0;break-inside:avoid}
+    .previews img{max-height:24cm}
+    .student input{border:0;border-bottom:1px solid #000;border-radius:0;padding:2px 0}
+    th{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    a{color:#000;text-decoration:none}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Experiment 1: 8085 Arithmetic Operations</h1>
+  <p>Microprocessor and Microcontroller Laboratory (Simulation)</p>
+</header>
+
+<main>
+
+<section>
+  <h2>Student details</h2>
+  <div class="student">
+    <label>Name<input id="sname" autocomplete="name"></label>
+    <label>Register number<input id="sreg"></label>
+    <label>Date<input id="sdate" type="date"></label>
+  </div>
+</section>
+
+<section>
+  <h2>Aim</h2>
+  <p>(a) To write and execute an 8085 assembly language program to add and multiply two numbers, 6 and 4.</p>
+  <p>(b) To write and execute an 8085 assembly language program to subtract and divide two numbers, 8 and 2.</p>
+</section>
+
+<section>
+  <h2>Apparatus required</h2>
+  <ul>
+    <li>Computer with a web browser and internet connection</li>
+    <li><a href="https://devabalajikr-wq.github.io/8085-simulator/" target="_blank" rel="noopener">8085 Assembly Simulator</a> (online)</li>
+  </ul>
+  <p class="no-print"><a class="btn" href="https://devabalajikr-wq.github.io/8085-simulator/" target="_blank" rel="noopener">Open 8085 Simulator</a></p>
+</section>
+
+<section>
+  <h2>Theory</h2>
+  <p>The 8085 is an 8-bit microprocessor. All arithmetic results go to the accumulator (register A), and the flags (S, Z, AC, P, CY) are updated.</p>
+  <ul>
+    <li><code>ADD B</code> adds register B to A. <code>SUB B</code> subtracts B from A.</li>
+    <li>The 8085 has no multiply or divide instruction. Multiplication is done by <b>repeated addition</b>: 6 × 4 = 6 + 6 + 6 + 6.</li>
+    <li>Division is done by <b>repeated subtraction</b>: subtract the divisor until the remainder is less than the divisor. The number of subtractions is the quotient.</li>
+    <li><code>CMP B</code> compares A with B without changing A. If A &lt; B, the carry flag (CY) is set to 1.</li>
+    <li><code>STA addr</code> stores the accumulator in the given memory address.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Algorithm</h2>
+  <h3>Addition</h3>
+  <ol>
+    <li>Load 06H into A and 04H into B.</li>
+    <li>Add B to A.</li>
+    <li>Store the result at 2050H.</li>
+    <li>Stop.</li>
+  </ol>
+  <h3>Multiplication</h3>
+  <ol>
+    <li>Load 06H into B and 04H (counter) into C. Clear A.</li>
+    <li>Add B to A and decrement C.</li>
+    <li>If C is not zero, repeat step 2.</li>
+    <li>Store the result at 2051H. Stop.</li>
+  </ol>
+  <h3>Subtraction</h3>
+  <ol>
+    <li>Load 08H into A and 02H into B.</li>
+    <li>Subtract B from A.</li>
+    <li>Store the result at 2050H.</li>
+    <li>Stop.</li>
+  </ol>
+  <h3>Division</h3>
+  <ol>
+    <li>Load 08H into A, 02H into B and clear C (quotient).</li>
+    <li>If A &lt; B, go to step 4.</li>
+    <li>Subtract B from A, increment C and go to step 2.</li>
+    <li>Store the remainder (A) at 2051H and the quotient (C) at 2052H. Stop.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Program</h2>
+  <p class="no-print">Write the four programs by hand: 1(a)(i) Addition, 1(a)(ii) Multiplication, 1(b)(i) Subtraction and 1(b)(ii) Division. Take a clear photo of each page and upload it here.</p>
+  <div class="upload" id="up-program">
+    <p><b>Drag and drop photos here</b> or</p>
+    <label class="btn">Choose images<input type="file" accept="image/*" multiple hidden></label>
+    <p>You can add more than one page.</p>
+    <div class="previews"></div>
+  </div>
+</section>
+
+<section>
+  <h2>Procedure</h2>
+  <ol>
+    <li>Open the 8085 simulator and click <b>Clear code</b>.</li>
+    <li>Type Program 1(a)(i) and click <b>Run program</b>.</li>
+    <li>Type <code>2050</code> in the <b>Address (hex)</b> box and click <b>View</b>. Note the value at 2050H.</li>
+    <li>Repeat steps 1 to 3 for the other three programs, viewing the result address of each program.</li>
+    <li>Run the multiplication and division programs with <b>Single step</b> and watch A and C change in each loop.</li>
+  </ol>
+  <p class="note">Each run clears the results of the previous program, so view the memory right after each run.</p>
+</section>
+
+<section>
+  <h2>Observation table</h2>
+  <p class="no-print">Draw this table in your record, fill in the values you observed in the simulator, then upload a photo of it.</p>
+  <table class="no-print">
+    <tr><th>Operation</th><th>Input</th><th>Result address</th><th>Observed result</th></tr>
+    <tr><td>Addition</td><td>06H, 04H</td><td>2050H</td><td class="blank"></td></tr>
+    <tr><td>Multiplication</td><td>06H, 04H</td><td>2051H</td><td class="blank"></td></tr>
+    <tr><td>Subtraction</td><td>08H, 02H</td><td>2050H</td><td class="blank"></td></tr>
+    <tr><td>Division: remainder</td><td>08H, 02H</td><td>2051H</td><td class="blank"></td></tr>
+    <tr><td>Division: quotient</td><td>08H, 02H</td><td>2052H</td><td class="blank"></td></tr>
+  </table>
+  <div class="upload" id="up-table">
+    <p><b>Drag and drop the photo of your table here</b> or</p>
+    <label class="btn">Choose image<input type="file" accept="image/*" multiple hidden></label>
+    <div class="previews"></div>
+  </div>
+</section>
+
+<section>
+  <h2>Result</h2>
+  <p>The 8085 programs for addition, multiplication, subtraction and division of the given numbers were written and executed successfully in the simulator, and the results were verified.</p>
+</section>
+
+<section class="no-print actions">
+  <button class="btn" id="save">Download record as PDF</button>
+  <span class="status" id="status"></span>
+  <p class="note" style="text-align:left;margin-top:14px">In the print window, choose <b>Save as PDF</b> as the destination. Your photos are not saved on this website. Download the PDF before you close or refresh this page, then submit it as your teacher instructs.</p>
+</section>
+
+</main>
+
+<script>
+(function(){
+  // Remember name and register number on this device (optional).
+  ['sname','sreg'].forEach(function(id){
+    var el=document.getElementById(id);
+    try{ el.value=localStorage.getItem('lab_'+id)||''; }catch(e){}
+    el.addEventListener('input',function(){ try{ localStorage.setItem('lab_'+id,el.value); }catch(e){} });
+  });
+  var d=document.getElementById('sdate');
+  if(!d.value){ d.valueAsDate=new Date(); }
+
+  function setup(box){
+    var input=box.querySelector('input[type=file]'), list=box.querySelector('.previews');
+    function add(files){
+      Array.prototype.forEach.call(files,function(f){
+        if(!/^image\//.test(f.type)) return;
+        var url=URL.createObjectURL(f);
+        var fig=document.createElement('figure');
+        var img=document.createElement('img'); img.src=url; img.alt=f.name;
+        var cap=document.createElement('figcaption'); cap.className='no-print'; cap.textContent=f.name;
+        var rm=document.createElement('button'); rm.className='remove'; rm.type='button'; rm.textContent='Remove';
+        rm.onclick=function(){ URL.revokeObjectURL(url); fig.remove(); check(); };
+        fig.append(img,cap,rm); list.appendChild(fig);
+      });
+      check();
+    }
+    input.addEventListener('change',function(){ add(input.files); input.value=''; });
+    ['dragenter','dragover'].forEach(function(t){ box.addEventListener(t,function(e){ e.preventDefault(); box.classList.add('drag'); }); });
+    ['dragleave','drop'].forEach(function(t){ box.addEventListener(t,function(e){ e.preventDefault(); box.classList.remove('drag'); }); });
+    box.addEventListener('drop',function(e){ add(e.dataTransfer.files); });
+  }
+  var boxes=document.querySelectorAll('.upload');
+  Array.prototype.forEach.call(boxes,setup);
+
+  var status=document.getElementById('status');
+  function missing(){
+    var m=[];
+    if(!document.getElementById('sname').value.trim()) m.push('name');
+    if(!document.getElementById('sreg').value.trim()) m.push('register number');
+    if(!document.querySelector('#up-program img')) m.push('program photos');
+    if(!document.querySelector('#up-table img')) m.push('table photo');
+    return m;
+  }
+  function check(){
+    var m=missing();
+    status.className='status '+(m.length?'warn':'ok');
+    status.textContent=m.length?('Still needed: '+m.join(', ')):'Ready to download';
+  }
+  ['sname','sreg'].forEach(function(id){ document.getElementById(id).addEventListener('input',check); });
+  check();
+
+  document.getElementById('save').onclick=function(){
+    var m=missing();
+    if(m.length){ check(); status.scrollIntoView({behavior:'smooth',block:'center'}); return; }
+    var n=document.getElementById('sreg').value.trim()||'record';
+    var old=document.title; document.title='Expt1_'+n.replace(/[^\w-]+/g,'_');
+    window.print();
+    setTimeout(function(){ document.title=old; },1000);
+  };
+})();
+</script>
+</body>
+</html>
